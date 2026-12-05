@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Curiosidades - Métricas de QA: Playwright, Cypress e Robot Framework rodando a mesma suíte E2E, cenário a cenário." />
+  <title>Curiosidades - Métricas de QA | Caio Andrian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+  <script>
+    try { if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --bg: #f0f4f3; --surface: #ffffff; --text: #0c0a09; --muted: #57534e; --border: #e2e8e6;
+      --good: #16a34a; --good-bg: #dcfce7; --bad: #dc2626; --bad-bg: #fee2e2; --mid: #94a3b8; --mid-bg: #eef2f6;
+      --accent: #0d9488; --shadow: 0 10px 30px rgba(12, 10, 9, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1211; --surface: #121c1b; --text: #f1f5f4; --muted: #a8b3b1; --border: #22302e;
+      --good: #4ade80; --good-bg: rgba(74, 222, 128, 0.12); --bad: #f87171; --bad-bg: rgba(248, 113, 113, 0.12);
+      --mid: #8a99ab; --mid-bg: rgba(148, 163, 184, 0.12); --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "DM Sans", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    a { color: var(--accent); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+    .back { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; text-decoration: none; color: var(--text); }
+    .back img { width: 28px; height: 28px; }
+    .theme { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; cursor: pointer; }
+
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 8px; }
+    .hero p { color: var(--muted); max-width: 720px; margin: 0 0 16px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+    .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; color: var(--muted); }
+    .chip strong { color: var(--text); }
+
+    h2 { font-size: 1.35rem; margin: 40px 0 6px; }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; }
+
+    /* Pódio */
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; }
+    .step { text-align: center; }
+    .step .who { font-size: 2.2rem; line-height: 1; }
+    .step .name { font-weight: 800; margin-top: 6px; }
+    .step .time { font-size: 1.6rem; font-weight: 800; }
+    .step .diff { font-size: 0.85rem; font-weight: 700; }
+    .block { margin-top: 10px; border-radius: 14px 14px 4px 4px; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff; }
+    .rank-1 .block { height: 150px; background: linear-gradient(180deg, #22c55e, #15803d); }
+    .rank-2 .block { height: 105px; background: linear-gradient(180deg, #a3b1c2, #64748b); }
+    .rank-3 .block { height: 70px; background: linear-gradient(180deg, #f87171, #b91c1c); }
+    .rank-1 .diff { color: var(--good); } .rank-2 .diff { color: var(--mid); } .rank-3 .diff { color: var(--bad); }
+
+    /* Composição do tempo */
+    .stack-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; margin: 12px 0; }
+    .stack-row .label { font-weight: 700; }
+    .stack { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--mid-bg); }
+    .stack span { display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; }
+    .stack .init { background: var(--mid); }
+    .stack .tests { background: var(--accent); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+    /* Placar */
+    .score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .score .card { text-align: center; padding: 16px; }
+    .score .medals { font-size: 1.6rem; letter-spacing: 2px; min-height: 2.2rem; }
+    .score .count { font-weight: 800; font-size: 1.1rem; }
+    .score .muted { color: var(--muted); font-size: 0.85rem; }
+
+    /* Cenários */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filters button { font: inherit; font-size: 0.85rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+    .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .scenario { padding: 16px 18px; margin-bottom: 12px; }
+    .scenario header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .scenario h3 { margin: 0; font-size: 1.02rem; }
+    .area { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .bars { display: grid; gap: 6px; }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 120px; gap: 10px; align-items: center; font-size: 0.9rem; }
+    .bar-row .tool { font-weight: 600; }
+    .track { height: 14px; background: var(--mid-bg); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+    .good .fill { background: var(--good); } .bad .fill { background: var(--bad); } .mid .fill { background: var(--mid); }
+    .val { text-align: right; font-variant-numeric: tabular-nums; }
+    .good .val { color: var(--good); font-weight: 800; } .bad .val { color: var(--bad); font-weight: 700; } .mid .val { color: var(--muted); }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+    .good .tag { background: var(--good-bg); color: var(--good); } .bad .tag { background: var(--bad-bg); color: var(--bad); }
+    .runs { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+    .notes li { margin-bottom: 6px; }
+    .notes { color: var(--muted); }
+    footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
+
+    @media (max-width: 640px) {
+      .stack-row { grid-template-columns: 90px 1fr 56px; }
+      .bar-row { grid-template-columns: 96px 1fr 92px; font-size: 0.82rem; }
+      .step .time { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="index.html#qaqe" data-test="voltar"><img src="IMAGES/joaninha-logo.png" alt="" />&larr; Voltar ao portfólio</a>
+      <button class="theme" id="theme" type="button" data-test="tema">&#9790; Tema</button>
+    </div>
+
+    <section class="hero">
+      <span class="area">Curiosidades - Métricas de QA</span>
+      <h1>Mesma suíte, três frameworks: quem chega primeiro? 🏁</h1>
+      <p>Os <strong>mesmos 15 cenários E2E</strong> (loja, banco, fórum e resiliência) rodando na mesma página de demonstração com
+        Playwright, Cypress e Robot Framework. Tempos reais, medidos na mesma máquina, uma execução de cada vez.</p>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <h2>🏆 Pódio: tempo total da suíte</h2>
+    <p class="sub">Tempo para rodar os 15 cenários do zero: inicialização da ferramenta + execução dos testes (mediana de 3 execuções).</p>
+    <div class="card"><div class="podium" id="podium" data-test="podio"></div></div>
+
+    <h2>⏱️ Para onde vai o tempo?</h2>
+    <p class="sub">A inicialização (subir servidor, abrir navegador, carregar specs, gerar relatórios) pesa mais que os próprios testes.</p>
+    <div class="card" id="stack" data-test="composicao"></div>
+
+    <h2>🥇 Placar por cenário</h2>
+    <p class="sub">Só o tempo do cenário em si, como cada ferramenta mede (sem a inicialização). Quem foi o mais rápido em cada um?</p>
+    <div class="score" id="score" data-test="placar"></div>
+
+    <h2>🔎 Cenário a cenário</h2>
+    <p class="sub"><span class="dot" style="background:var(--good)"></span>mais rápido
+      &nbsp; <span class="dot" style="background:var(--mid)"></span>intermediário
+      &nbsp; <span class="dot" style="background:var(--bad)"></span>mais lento (com a diferença para o mais rápido)</p>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por área" data-test="filtros"></div>
+    <div id="scenarios" data-test="cenarios"></div>
+
+    <h2>📐 Como foi medido</h2>
+    <div class="card">
+      <ul class="notes" id="notes">
+        <li>Mesma máquina (Windows 11), mesma página de demonstração servida em <code>localhost</code>, navegadores em modo headless, uma ferramenta de cada vez.</li>
+        <li>Cada suíte rodou <strong>3 vezes</strong>; todos os testes passaram nas 9 execuções. Os números são a <strong>mediana</strong>.</li>
+        <li>Playwright rodou com <code>--workers=1</code> (sem paralelismo) para comparar em pé de igualdade.</li>
+        <li><strong>Tempo do cenário</strong>: duração do teste informada pelo próprio framework, incluindo a preparação de cada teste (abrir/limpar a página).</li>
+        <li><strong>Inicialização</strong>: tempo total do comando menos a soma de todos os testes daquela execução (servidor, navegador, carga das specs e geração de relatórios). Por isso o <strong>tempo total</strong> dos 15 cenários é uma estimativa: soma dos cenários + inicialização.</li>
+        <li>Os cenários têm o mesmo objetivo e as mesmas verificações, mas alguns passos de preparação variam (ex.: no Cypress e no Robot o saldo e os posts vêm de mocks da API; no Cypress a “outra aba” é um iframe da mesma origem).</li>
+        <li>Cada ferramenta usou o navegador padrão do seu projeto (Chromium, Electron e Chrome), então parte da diferença vem do navegador.</li>
+      </ul>
+    </div>
+
+    <footer id="footer"></footer>
+  </div>
+
+  <script>
+const DADOS = {
+ "gerado": "2026-12-05",
+ "ferramentas": {
+  "playwright": {
+   "nome": "Playwright",
+   "versao": "1.65.2",
+   "browser": "Chromium headless",
+   "emoji": "🎭",
+   "repo": "event-driven-test"
+  },
+  "cypress": {
+   "nome": "Cypress",
+   "versao": "14.5.4",
+   "browser": "Electron 130 headless",
+   "emoji": "🌲",
+   "repo": "cypress_web_nativo"
+  },
+  "robot": {
+   "nome": "Robot Framework",
+   "versao": "7.5.1 + SeleniumLibrary 6.9",
+   "browser": "Chrome headless",
+   "emoji": "🤖",
+   "repo": "robot_framework"
+  }
+ },
+ "cenarios": [
+  {
+   "area": "Loja",
+   "cenario": "Adicionar produto atualiza o contador",
+   "playwright": {
+    "mediana": 908,
+    "execucoes": [
+     1333,
+     839,
+     908
+    ],
+    "titulo": "Adicionar produto atualiza o contador do carrinho"
+   },
+   "cypress": {
+    "mediana": 720,
+    "execucoes": [
+     720,
+     728,
+     669
+    ],
+    "titulo": "adiciona produtos ao carrinho e atualiza o contador"
+   },
+   "robot": {
+    "mediana": 2295,
+    "execucoes": [
+     2295,
+     1904,
+     2408
+    ],
+    "titulo": "Adiciona produtos ao carrinho e atualiza o contador"
+   }
+  },
+  {
+   "area": "Loja",
+   "cenario": "Produto esgotado é recusado",
+   "playwright": {
+    "mediana": 1664,
+    "execucoes": [
+     1664,
+     1052,
+     1684
+    ],
+    "titulo": "Pedido com produto esgotado é recusado sem mexer no estoque"
+   },
+   "cypress": {
+    "mediana": 742,
+    "execucoes": [
+     742,
+     627,
+     771
+    ],
+    "titulo": "rejeita pedido de produto sem estoque"
+   },
+   "robot": {
+    "mediana": 1373,
+    "execucoes": [
+     1356,
+     1373,
+     1426
+    ],
+    "titulo": "Rejeita pedido de produto sem estoque"
+   }
+  },
+  {
+   "area": "Loja",
+   "cenario": "Clique duplo não duplica o pedido",
+   "playwright": {
+    "mediana": 1567,
+    "execucoes": [
+     1567,
+     1759,
+     1533
+    ],
+    "titulo": "Clique duplo em \"Finalizar compra\" não gera pedido duplicado"
+   },
+   "cypress": {
+    "mediana": 947,
+    "execucoes": [
+     968,
+     865,
+     947
+    ],
+    "titulo": "clique duplo em \"Finalizar compra\" não gera pedido duplicado"
+   },
+   "robot": {
+    "mediana": 1490,
+    "execucoes": [
+     1644,
+     1390,
+     1490
+    ],
+    "titulo": "Clique duplo em \"Finalizar compra\" não gera pedido duplicado"
+   }
+  },
+  {
+   "area": "Banco",
+   "cenario": "Transferência válida",
+   "playwright": {
+    "mediana": 1115,
+    "execucoes": [
+     2203,
+     1085,
+     1115
+    ],
+    "titulo": "Transferência válida debita e credita os valores corretos"
+   },
+   "cypress": {
+    "mediana": 1321,
+    "execucoes": [
+     1445,
+     1321,
+     1316
+    ],
+    "titulo": "transfere entre contas e atualiza os saldos"
+   },
+   "robot": {
+    "mediana": 1279,
+    "execucoes": [
+     1417,
+     1175,
+     1279
+    ],
+    "titulo": "Transfere entre contas e atualiza os saldos"
+   }
+  },
+  {
+   "area": "Banco",
+   "cenario": "Saldo insuficiente é recusado",
+   "playwright": {
+    "mediana": 968,
+    "execucoes": [
+     974,
+     968,
+     962
+    ],
+    "titulo": "Transferência acima do saldo é recusada"
+   },
+   "cypress": {
+    "mediana": 960,
+    "execucoes": [
+     1064,
+     920,
+     960
+    ],
+    "titulo": "falha por saldo insuficiente"
+   },
+   "robot": {
+    "mediana": 1010,
+    "execucoes": [
+     999,
+     1010,
+     1026
+    ],
+    "titulo": "Falha por saldo insuficiente com saldos mockados"
+   }
+  },
+  {
+   "area": "Banco",
+   "cenario": "Transferência duplicada cobrada 1x",
+   "playwright": {
+    "mediana": 1407,
+    "execucoes": [
+     1428,
+     1040,
+     1407
+    ],
+    "titulo": "A mesma transferência enviada duas vezes só é cobrada uma vez"
+   },
+   "cypress": {
+    "mediana": 766,
+    "execucoes": [
+     1128,
+     766,
+     568
+    ],
+    "titulo": "a mesma transferência enviada duas vezes só é cobrada uma vez"
+   },
+   "robot": {
+    "mediana": 563,
+    "execucoes": [
+     947,
+     558,
+     563
+    ],
+    "titulo": "A mesma transferência enviada duas vezes só é cobrada uma vez"
+   }
+  },
+  {
+   "area": "Banco",
+   "cenario": "Mensagem reentregue é descartada",
+   "playwright": {
+    "mediana": 1076,
+    "execucoes": [
+     1076,
+     1288,
+     982
+    ],
+    "titulo": "Mensagem reentregue pela infraestrutura é descartada"
+   },
+   "cypress": {
+    "mediana": 558,
+    "execucoes": [
+     527,
+     558,
+     725
+    ],
+    "titulo": "mensagem reentregue pela infraestrutura é descartada"
+   },
+   "robot": {
+    "mediana": 554,
+    "execucoes": [
+     668,
+     554,
+     545
+    ],
+    "titulo": "Mensagem reentregue pela infraestrutura é descartada"
+   }
+  },
+  {
+   "area": "Banco",
+   "cenario": "Crédito órfão é bloqueado",
+   "playwright": {
+    "mediana": 872,
+    "execucoes": [
+     872,
+     863,
+     1369
+    ],
+    "titulo": "Crédito sem uma transferência correspondente é bloqueado"
+   },
+   "cypress": {
+    "mediana": 563,
+    "execucoes": [
+     563,
+     770,
+     525
+    ],
+    "titulo": "crédito sem uma transferência correspondente é bloqueado"
+   },
+   "robot": {
+    "mediana": 423,
+    "execucoes": [
+     628,
+     408,
+     423
+    ],
+    "titulo": "Crédito sem uma transferência correspondente é bloqueado"
+   }
+  },
+  {
+   "area": "Fórum",
+   "cenario": "Resposta notifica o autor",
+   "playwright": {
+    "mediana": 1057,
+    "execucoes": [
+     1067,
+     1057,
+     1044
+    ],
+    "titulo": "Resposta de outra pessoa notifica o autor do tópico"
+   },
+   "cypress": {
+    "mediana": 1097,
+    "execucoes": [
+     1082,
+     1097,
+     1164
+    ],
+    "titulo": "notifica a Ana quando outra pessoa responde o post dela"
+   },
+   "robot": {
+    "mediana": 1265,
+    "execucoes": [
+     1265,
+     807,
+     1267
+    ],
+    "titulo": "Notifica a Ana quando outra pessoa responde o post dela"
+   }
+  },
+  {
+   "area": "Fórum",
+   "cenario": "Responder o próprio post não notifica",
+   "playwright": {
+    "mediana": 1052,
+    "execucoes": [
+     1052,
+     1515,
+     961
+    ],
+    "titulo": "Responder o próprio tópico não gera notificação"
+   },
+   "cypress": {
+    "mediana": 1112,
+    "execucoes": [
+     1112,
+     967,
+     1184
+    ],
+    "titulo": "não notifica quando a Ana responde o próprio post"
+   },
+   "robot": {
+    "mediana": 788,
+    "execucoes": [
+     788,
+     762,
+     931
+    ],
+    "titulo": "Não notifica quando a Ana responde o próprio post"
+   }
+  },
+  {
+   "area": "Fórum",
+   "cenario": "Cliques rápidos em curtir",
+   "playwright": {
+    "mediana": 1141,
+    "execucoes": [
+     1116,
+     1244,
+     1141
+    ],
+    "titulo": "Cliques rápidos em \"curtir\" terminam com a contagem correta"
+   },
+   "cypress": {
+    "mediana": 609,
+    "execucoes": [
+     518,
+     609,
+     681
+    ],
+    "titulo": "cliques rápidos em \"curtir\" terminam com a contagem correta"
+   },
+   "robot": {
+    "mediana": 628,
+    "execucoes": [
+     628,
+     842,
+     544
+    ],
+    "titulo": "Cliques rápidos em \"curtir\" terminam com a contagem correta"
+   }
+  },
+  {
+   "area": "Fórum",
+   "cenario": "\"Está digitando...\" some sozinho",
+   "playwright": {
+    "mediana": 2472,
+    "execucoes": [
+     2472,
+     2458,
+     2592
+    ],
+    "titulo": "Aviso \"está digitando...\" aparece e desaparece sozinho"
+   },
+   "cypress": {
+    "mediana": 1942,
+    "execucoes": [
+     1942,
+     1925,
+     1969
+    ],
+    "titulo": "aviso \"está digitando...\" aparece e desaparece sozinho"
+   },
+   "robot": {
+    "mediana": 1857,
+    "execucoes": [
+     1867,
+     1848,
+     1857
+    ],
+    "titulo": "Aviso \"está digitando...\" aparece e desaparece sozinho"
+   }
+  },
+  {
+   "area": "Fórum",
+   "cenario": "Novo tópico publicado",
+   "playwright": {
+    "mediana": 934,
+    "execucoes": [
+     927,
+     943,
+     934
+    ],
+    "titulo": "Novo tópico é publicado na lista"
+   },
+   "cypress": {
+    "mediana": 1256,
+    "execucoes": [
+     1181,
+     1276,
+     1256
+    ],
+    "titulo": "publica um novo tópico"
+   },
+   "robot": {
+    "mediana": 1061,
+    "execucoes": [
+     930,
+     1290,
+     1061
+    ],
+    "titulo": "Publica um novo tópico"
+   }
+  },
+  {
+   "area": "Resiliência",
+   "cenario": "Notificação em outra aba",
+   "playwright": {
+    "mediana": 1630,
+    "execucoes": [
+     1630,
+     1101,
+     1777
+    ],
+    "titulo": "Notificação aparece também em outra aba aberta do navegador"
+   },
+   "cypress": {
+    "mediana": 1346,
+    "execucoes": [
+     1346,
+     1369,
+     1127
+    ],
+    "titulo": "notificação aparece também em outra aba aberta do navegador"
+   },
+   "robot": {
+    "mediana": 1179,
+    "execucoes": [
+     1365,
+     1179,
+     1142
+    ],
+    "titulo": "Notificação aparece também em outra aba aberta do navegador"
+   }
+  },
+  {
+   "area": "Resiliência",
+   "cenario": "Offline: fila e reprocessamento",
+   "playwright": {
+    "mediana": 906,
+    "execucoes": [
+     936,
+     890,
+     906
+    ],
+    "titulo": "Ações feitas sem internet são concluídas quando a conexão volta"
+   },
+   "cypress": {
+    "mediana": 591,
+    "execucoes": [
+     591,
+     595,
+     566
+    ],
+    "titulo": "enfileira eventos offline e processa ao reconectar"
+   },
+   "robot": {
+    "mediana": 950,
+    "execucoes": [
+     1032,
+     912,
+     950
+    ],
+    "titulo": "Enfileira eventos offline e processa ao reconectar"
+   }
+  }
+ ],
+ "meta": {
+  "playwright": {
+   "testes": 17,
+   "inicializacao": 6339,
+   "soma15": 18769,
+   "total15": 25108,
+   "wall": [
+    29356,
+    26263,
+    27556
+   ]
+  },
+  "cypress": {
+   "testes": 27,
+   "inicializacao": 33857,
+   "soma15": 14530,
+   "total15": 48387,
+   "wall": [
+    61897,
+    57949,
+    58164
+   ]
+  },
+  "robot": {
+   "testes": 32,
+   "inicializacao": 27444,
+   "soma15": 16715,
+   "total15": 44159,
+   "wall": [
+    82981,
+    78987,
+    80126
+   ]
+  }
+ }
+};
+  </script>
+  <script>
+    (function () {
+      var T = ['playwright', 'cypress', 'robot'];
+      var F = DADOS.ferramentas;
+      var s = function (ms) { return (ms / 1000).toFixed(ms < 10000 ? 2 : 1).replace('.', ',') + ' s'; };
+      var pct = function (a, b) { return '+' + Math.round((a / b - 1) * 100) + '%'; };
+      var el = function (id) { return document.getElementById(id); };
+
+      // Tema (mesma chave do portfólio)
+      el('theme').addEventListener('click', function () {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch (e) {}
+      });
+
+      el('chips').innerHTML = T.map(function (t) {
+        return '<span class="chip">' + F[t].emoji + ' <strong>' + F[t].nome + '</strong> ' + F[t].versao + ' · ' + F[t].browser + '</span>';
+      }).join('') + '<span class="chip">📅 medido em ' + DADOS.gerado.split('-').reverse().join('/') + '</span>';
+
+      // Pódio (ordem visual: 2º, 1º, 3º)
+      var rank = T.slice().sort(function (a, b) { return DADOS.meta[a].total15 - DADOS.meta[b].total15; });
+      var best = DADOS.meta[rank[0]].total15;
+      var medal = ['🥇', '🥈', '🥉'];
+      el('podium').innerHTML = [1, 0, 2].map(function (i) {
+        var t = rank[i], m = DADOS.meta[t];
+        return '<div class="step rank-' + (i + 1) + '" data-test="podio-' + t + '">' +
+          '<div class="who">' + F[t].emoji + '</div><div class="name">' + F[t].nome + '</div>' +
+          '<div class="time">' + s(m.total15) + '</div>' +
+          '<div class="diff">' + (i === 0 ? 'mais rápido' : pct(m.total15, best) + ' que o 1º') + '</div>' +
+          '<div class="block">' + medal[i] + '</div></div>';
+      }).join('');
+
+      // Composição do tempo
+      var maxTot = Math.max.apply(null, T.map(function (t) { return DADOS.meta[t].total15; }));
+      el('stack').innerHTML = rank.map(function (t) {
+        var m = DADOS.meta[t];
+        return '<div class="stack-row"><span class="label">' + F[t].emoji + ' ' + F[t].nome + '</span>' +
+          '<div class="stack" style="width:' + (m.total15 / maxTot * 100) + '%">' +
+          '<span class="init" style="width:' + (m.inicializacao / m.total15 * 100) + '%">' + s(m.inicializacao) + '</span>' +
+          '<span class="tests" style="width:' + (m.soma15 / m.total15 * 100) + '%">' + s(m.soma15) + '</span></div>' +
+          '<span class="val">' + s(m.total15) + '</span></div>';
+      }).join('') + '<div class="legend"><span><span class="dot" style="background:var(--mid)"></span>inicialização</span>' +
+        '<span><span class="dot" style="background:var(--accent)"></span>15 cenários</span></div>';
+
+      // Placar: vitórias por cenário
+      var wins = { playwright: 0, cypress: 0, robot: 0 };
+      DADOS.cenarios.forEach(function (c) {
+        var w = T.slice().sort(function (a, b) { return c[a].mediana - c[b].mediana; })[0];
+        wins[w]++;
+      });
+      el('score').innerHTML = T.slice().sort(function (a, b) { return wins[b] - wins[a]; }).map(function (t) {
+        return '<div class="card" data-test="placar-' + t + '"><div>' + F[t].emoji + ' <strong>' + F[t].nome + '</strong></div>' +
+          '<div class="medals">' + (wins[t] ? new Array(wins[t] + 1).join('🥇') : '—') + '</div>' +
+          '<div class="count">' + wins[t] + ' de ' + DADOS.cenarios.length + ' cenários</div>' +
+          '<div class="muted">soma dos cenários: ' + s(DADOS.meta[t].soma15) + '</div></div>';
+      }).join('');
+
+      // Cenário a cenário
+      var areas = ['Todas'].concat(DADOS.cenarios.map(function (c) { return c.area; }).filter(function (a, i, arr) { return arr.indexOf(a) === i; }));
+      var current = 'Todas';
+      function renderScenarios() {
+        el('scenarios').innerHTML = DADOS.cenarios.filter(function (c) { return current === 'Todas' || c.area === current; }).map(function (c, idx) {
+          var order = T.slice().sort(function (a, b) { return c[a].mediana - c[b].mediana; });
+          var max = c[order[2]].mediana, min = c[order[0]].mediana;
+          var cls = function (t) { return t === order[0] ? 'good' : t === order[2] ? 'bad' : 'mid'; };
+          return '<article class="card scenario" data-test="cenario">' +
+            '<header><h3>' + c.cenario + '</h3><span class="area">' + c.area + '</span></header><div class="bars">' +
+            T.map(function (t) {
+              var v = c[t].mediana, k = cls(t);
+              var tag = k === 'good' ? '<span class="tag">🥇 1º</span>' : k === 'bad' ? '<span class="tag">' + pct(v, min) + '</span>' : '';
+              return '<div class="bar-row ' + k + '" data-test="barra-' + t + '"><span class="tool">' + F[t].emoji + ' ' + F[t].nome + '</span>' +
+                '<div class="track"><div class="fill" style="width:' + (v / max * 100) + '%"></div></div>' +
+                '<span class="val">' + s(v) + tag + '</span></div>';
+            }).join('') + '</div>' +
+            '<div class="runs">3 execuções (ms): ' + T.map(function (t) { return F[t].nome + ' ' + c[t].execucoes.join(' / '); }).join(' · ') + '</div>' +
+            '</article>';
+        }).join('');
+      }
+      el('filters').innerHTML = areas.map(function (a) {
+        return '<button type="button" data-area="' + a + '" aria-pressed="' + (a === current) + '">' + a + '</button>';
+      }).join('');
+      el('filters').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button'); if (!b) return;
+        current = b.getAttribute('data-area');
+        el('filters').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        renderScenarios();
+      });
+      renderScenarios();
+
+      el('footer').innerHTML = 'Suítes: ' + T.map(function (t) {
+        return '<a href="https://github.com/caioandrian/' + F[t].repo + '" target="_blank" rel="noopener noreferrer">' + F[t].repo + '</a>';
+      }).join(' · ') + '. Resultado estático da medição de ' + DADOS.gerado.split('-').reverse().join('/') + '.';
+    })();
+  </script>
+</body>
+</html>

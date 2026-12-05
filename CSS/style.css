@@ -1528,3 +1528,5 @@ html[data-theme="dark"] .desc-modal { background: var(--bg-elevated); color: var
   .theme-toggle { margin-left: auto; }
   .theme-toggle__icon { display: none; }
 }
+
+.project-card__desc { margin: 0.25rem 0 0.75rem; font-size: 0.9rem; color: var(--text-muted); }
