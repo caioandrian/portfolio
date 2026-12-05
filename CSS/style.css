@@ -1410,3 +1410,98 @@ p:last-child {
 #contato .contact-grid { align-items: start; text-align: left; }
 #contato .hero-cta { justify-content: flex-start; }
 #contato .hero-aside { margin-left: 0; }
+
+/* ==========================================================
+   Tema escuro
+   ========================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #0a0f1c;
+  --bg-elevated: #111827;
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --border: rgba(148, 163, 184, 0.16);
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-glow: rgba(45, 212, 191, 0.35);
+  --focus-ring: #38bdf8;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 85% 0%, rgba(45, 212, 191, 0.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 0% 35%, rgba(56, 189, 248, 0.07), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 75%, rgba(167, 139, 250, 0.06), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+}
+
+.site-header { background: rgba(10, 15, 28, 0.78); }
+@media (max-width: 900px) {
+  .nav-list { background: rgba(10, 15, 28, 0.97); }
+}
+.logo { color: var(--text); }
+.nav-list a:hover { background: rgba(45, 212, 191, 0.10); }
+.nav-list a.is-active { background: rgba(45, 212, 191, 0.16); }
+.nav-toggle { background: var(--bg-elevated); color: var(--text); border-color: var(--border); }
+
+.alt-section { background: rgba(255, 255, 255, 0.025); border-block: 1px solid rgba(148, 163, 184, 0.08); }
+
+.section-title-accent { color: #f8fafc; }
+
+/* Cards */
+.card {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.75) 0%, rgba(17, 24, 39, 0.85) 100%);
+  border-color: var(--border);
+  backdrop-filter: blur(6px);
+}
+.tool-card,
+#qaqe .card,
+#hobby .card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tool-card:hover,
+#qaqe .card:hover,
+#hobby .card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(45, 212, 191, 0.45);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(45, 212, 191, 0.15), 0 0 32px rgba(45, 212, 191, 0.12);
+}
+#hobby .project-card--media .project-card__thumb-wrap { background: #0b1222; }
+
+.project-card a, .tool-link { color: var(--accent); }
+.tool-link:hover { color: var(--accent-hover); }
+.tool-link--live { color: #f9a8d4; }
+
+/* Ícones das ferramentas */
+.tool-card--cypress    { --tool-bg: rgba(105, 211, 167, 0.12); --tool-fg: #69d3a7; }
+.tool-card--playwright { --tool-bg: rgba(46, 173, 51, 0.12);   --tool-fg: #2ead33; }
+.tool-card--robot      { --tool-bg: rgba(255, 255, 255, 0.08); --tool-fg: #f1f5f9; }
+.tool-card--wdio       { --tool-bg: rgba(234, 89, 6, 0.14);    --tool-fg: #fb923c; }
+.tool-card__icon { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+
+/* Tags e filtro */
+.skill-tags .skill-tag { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+.skill-chip,
+.skill-chip[data-skill]:not([aria-pressed="true"]) {
+  background: rgba(148, 163, 184, 0.08); color: #cbd5e1; border-color: var(--border);
+}
+.skill-chip:hover,
+.skill-chip[data-skill]:not([aria-pressed="true"]):hover { border-color: var(--accent); color: #fff; }
+.skill-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #042f2e; box-shadow: 0 0 18px var(--accent-glow); }
+
+/* Botões */
+.btn-primary { color: #042f2e; }
+.btn-secondary { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+
+/* Contato / estatísticas */
+.hero-badge { color: var(--accent); }
+.hero-stat { background: var(--bg-elevated); border-color: var(--border); }
+.hero-stat--highlight { background: linear-gradient(135deg, rgba(45, 212, 191, 0.14) 0%, rgba(17, 24, 39, 0.9) 100%); }
+.hero-stat--highlight .hero-stat__line,
+.hero-stat__text { color: var(--text); }
+
+.desc-modal { background: var(--bg-elevated); color: var(--text); border-color: var(--border); }
