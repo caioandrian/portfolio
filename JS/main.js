@@ -27,7 +27,7 @@
   function updateActiveNav() {
     var scrollTop = $(window).scrollTop() + NAV_OFFSET + 12;
     var sections = getSections();
-    var current = sections[0] || "carreira";
+    var current = sections[0] || "portfolio-qa";
 
     for (var i = 0; i < sections.length; i++) {
       var id = sections[i];
@@ -239,7 +239,7 @@
   function wireLogoSmoothScroll() {
     $('.logo[href^="#"]').on("click", function (e) {
       var hash = this.getAttribute("href");
-      if (hash === "#carreira" && $("#carreira").length) {
+      if (hash === "#portfolio-qa" && $("#portfolio-qa").length) {
         e.preventDefault();
         scrollToHash(hash);
       }
