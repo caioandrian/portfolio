@@ -1373,3 +1373,7 @@ p:last-child {
 .tool-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
 .tool-link--live { color: #9b2449; }
 .tool-empty { color: var(--text-muted); text-align: center; margin-top: 1rem; }
+
+/* Tags de skill neutras (cinza claro) */
+.skill-tags .skill-tag { background: #eef0f2; color: #475569; }
+.site-footer[hidden] { display: none; }
