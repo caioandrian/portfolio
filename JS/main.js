@@ -1,5 +1,5 @@
 /**
- * Carousel, scroll spy, reveal, stat counters, nav; AJAX footer.
+ * Skill filter, scroll spy, reveal, stat counters, nav; AJAX footer.
  */
 (function ($) {
   "use strict";
@@ -27,7 +27,7 @@
   function updateActiveNav() {
     var scrollTop = $(window).scrollTop() + NAV_OFFSET + 12;
     var sections = getSections();
-    var current = sections[0] || "inicio";
+    var current = sections[0] || "carreira";
 
     for (var i = 0; i < sections.length; i++) {
       var id = sections[i];
@@ -42,66 +42,50 @@
     $('.nav-list a[data-section="' + current + '"]').addClass("is-active");
   }
 
-  function wireCarousel() {
-    var $carousel = $("[data-carousel]");
-    if (!$carousel.length) return;
+  function wireSkillFilter() {
+    var $filter = $("#skillFilter");
+    var $cards = $("#toolGrid .tool-card");
+    if (!$filter.length || !$cards.length) return;
 
-    var $slides = $carousel.find(".carousel__slide");
-    var n = $slides.length;
-    var idx = 0;
-    var $dots = $("#carouselDots");
-    $dots.empty();
-
-    for (var d = 0; d < n; d++) {
-      $dots.append(
-        '<button type="button" class="carousel__dot' +
-          (d === 0 ? " is-active" : "") +
-          '" role="tab" aria-selected="' +
-          (d === 0) +
-          '" aria-label="Slide ' +
-          (d + 1) +
-          '"></button>'
-      );
-    }
-
-    var $dotBtns = $dots.find(".carousel__dot");
-
-    function show(i) {
-      idx = (i + n) % n;
-      $slides.removeClass("is-active").attr("aria-hidden", "true").attr("hidden", true);
-      var $cur = $slides.eq(idx);
-      $cur.addClass("is-active").attr("aria-hidden", "false").removeAttr("hidden");
-      $dotBtns.removeClass("is-active").attr("aria-selected", "false");
-      $dotBtns.eq(idx).addClass("is-active").attr("aria-selected", "true");
-    }
-
-    $("#carouselPrev").on("click", function () {
-      show(idx - 1);
-    });
-    $("#carouselNext").on("click", function () {
-      show(idx + 1);
-    });
-
-    $dotBtns.on("click", function () {
-      show($(this).index());
-    });
-
-    var timer;
-
-    function startAutoplay() {
-      clearInterval(timer);
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        timer = setInterval(function () {
-          show(idx + 1);
-        }, 5800);
+    // Monta os chips a partir das tags dos cards (ordem de primeira ocorrência)
+    var seen = {};
+    var skills = [];
+    $cards.find(".skill-tag").each(function () {
+      var key = this.getAttribute("data-skill");
+      if (!seen[key]) {
+        seen[key] = true;
+        skills.push({ key: key, label: $(this).text() });
       }
+    });
+
+    function chip(key, label) {
+      var $b = $('<button type="button" class="skill-chip" aria-pressed="false"></button>').text(label);
+      $b.attr("data-filter", key);
+      if (key !== "all") $b.attr("data-skill", key);
+      return $b;
     }
 
-    startAutoplay();
-    $carousel.on("mouseenter", function () {
-      clearInterval(timer);
+    $filter.append(chip("all", "Todas").attr("aria-pressed", "true"));
+    skills.forEach(function (s) {
+      $filter.append(chip(s.key, s.label));
     });
-    $carousel.on("mouseleave", startAutoplay);
+
+    $filter.on("click", ".skill-chip", function () {
+      var key = this.getAttribute("data-filter");
+      $filter.find(".skill-chip").attr("aria-pressed", "false");
+      $(this).attr("aria-pressed", "true");
+      var visible = 0;
+      $cards.each(function () {
+        var list = (this.getAttribute("data-skills") || "").split(" ");
+        var show = key === "all" || list.indexOf(key) !== -1;
+        this.hidden = !show;
+        if (show) {
+          visible++;
+          this.classList.add("is-revealed");
+        }
+      });
+      $("#toolEmpty").prop("hidden", visible > 0);
+    });
   }
 
   function wireRevealOnScroll() {
@@ -255,7 +239,7 @@
   function wireLogoSmoothScroll() {
     $('.logo[href^="#"]').on("click", function (e) {
       var hash = this.getAttribute("href");
-      if (hash === "#inicio" && $("#inicio").length) {
+      if (hash === "#carreira" && $("#carreira").length) {
         e.preventDefault();
         scrollToHash(hash);
       }
@@ -305,7 +289,7 @@
   $(function () {
     $("#year").text(new Date().getFullYear());
 
-    wireCarousel();
+    wireSkillFilter();
     wireRevealOnScroll();
     wireCardDescriptions();
 
