@@ -749,7 +749,7 @@ const DADOS = {
           var cls = function (t) { return t === order[0] ? 'good' : t === order[2] ? 'bad' : 'mid'; };
           return '<article class="card scenario" data-test="cenario">' +
             '<header><h3>' + c.cenario + '</h3><span class="area">' + c.area + '</span></header><div class="bars">' +
-            T.map(function (t) {
+            order.map(function (t) {
               var v = c[t].mediana, k = cls(t);
               var tag = k === 'good' ? '<span class="tag">🥇 1º</span>' : k === 'bad' ? '<span class="tag">' + pct(v, min) + '</span>' : '';
               return '<div class="bar-row ' + k + '" data-test="barra-' + t + '"><span class="tool">' + F[t].emoji + ' ' + F[t].nome + '</span>' +
