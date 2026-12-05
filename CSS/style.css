@@ -1530,3 +1530,6 @@ html[data-theme="dark"] .desc-modal { background: var(--bg-elevated); color: var
 }
 
 .project-card__desc { margin: 0.25rem 0 0.75rem; font-size: 0.9rem; color: var(--text-muted); }
+
+/* Divisória entre os links do GitHub e as demos interativas */
+.tool-link:not(.tool-link--live) + .tool-link--live { margin-top: 0.25rem; padding-top: 0.65rem; border-top: 1px solid var(--border); }
