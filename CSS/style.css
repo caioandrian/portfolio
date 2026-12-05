@@ -1329,7 +1329,12 @@ p:last-child {
 .skill-chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
-.tool-card { display: flex; flex-direction: column; gap: 0.75rem; }
+/* Ícone no canto superior esquerdo e título no canto superior direito; o resto ocupa a largura toda */
+.tool-card { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; }
+.tool-card > * { grid-column: 1 / -1; align-self: start; }
+.tool-card > .tool-card__icon { grid-column: 1; grid-row: 1; }
+.tool-card > .tool-card__title { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+.tool-card > .tool-card__links { align-self: end; }
 .tool-card[hidden] { display: none; }
 .tool-card__icon {
   width: 64px; height: 64px; border-radius: 16px;
@@ -1366,7 +1371,7 @@ p:last-child {
 .skill-chip[data-skill]:not([aria-pressed="true"]) { background: var(--c-bg); color: var(--c-fg); border-color: transparent; }
 .skill-chip[data-skill]:not([aria-pressed="true"]):hover { border-color: var(--c-fg); }
 
-.tool-card__links { margin-top: auto; display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+.tool-card__links { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
 .tool-link {
   display: inline-flex; align-items: center; gap: 0.45rem;
   font-size: 0.85rem; font-weight: 600; color: var(--accent-hover); text-decoration: none;
