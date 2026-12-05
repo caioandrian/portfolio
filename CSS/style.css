@@ -1378,8 +1378,24 @@ p:last-child {
 .skill-tags .skill-tag { background: #eef0f2; color: #475569; }
 .site-footer[hidden] { display: none; }
 
-/* Hobby: link abaixo da imagem */
-#hobby .project-card--media .project-card__body { display: contents; }
-#hobby .project-card--media .tag { align-self: flex-start; margin: 0.75rem 1rem 0.5rem; }
-#hobby .project-card--media h3 { margin: 0 1rem 0.75rem; }
-#hobby .project-card--media .links { order: 2; margin: 0; padding: 0.65rem 1rem 0.85rem; }
+/* Projetos e Hobby: imagem, título, tags, link */
+#hobby .project-card,
+#qaqe .project-card { display: flex; flex-direction: column; }
+#hobby .project-card--media,
+#qaqe .project-card--media { padding: 0; }
+#hobby .project-card--media .project-card__body,
+#qaqe .project-card--media .project-card__body { display: contents; }
+#hobby .project-card--media .project-card__thumb-wrap,
+#qaqe .project-card--media .project-card__thumb-wrap { order: 0; margin-top: 0; }
+#hobby .project-card h3,
+#qaqe .project-card h3 { order: 1; margin: 0 0 0.5rem; }
+#hobby .project-card .tag,
+#qaqe .project-card .tag { order: 2; align-self: flex-start; margin: 0 0 0.75rem; }
+#hobby .project-card .links,
+#qaqe .project-card .links { order: 3; margin: auto 0 0; }
+#hobby .project-card--media h3,
+#qaqe .project-card--media h3 { margin: 0.85rem 1rem 0.5rem; }
+#hobby .project-card--media .tag,
+#qaqe .project-card--media .tag { margin: 0 1rem 0.75rem; }
+#hobby .project-card--media .links,
+#qaqe .project-card--media .links { margin: auto 1rem 0; padding-bottom: 0.85rem; }
