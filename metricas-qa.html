@@ -695,7 +695,15 @@ const DADOS = {
         var dark = document.documentElement.getAttribute('data-theme') === 'dark';
         if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
         try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch (e) {}
+        syncThemeIcon();
       });
+      // Ícone mostra o tema para o qual o botão vai trocar: lua no claro, sol no escuro.
+      function syncThemeIcon() {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        el('theme').innerHTML = (dark ? '&#9728;' : '&#9790;') + ' Tema';
+        el('theme').setAttribute('aria-pressed', String(dark));
+      }
+      syncThemeIcon();
 
       el('chips').innerHTML = T.map(function (t) {
         return '<span class="chip">' + F[t].emoji + ' <strong>' + F[t].nome + '</strong> ' + F[t].versao + ' · ' + F[t].browser + '</span>';
