@@ -1352,6 +1352,8 @@ p:last-child {
 [data-skill="e2e"]          { --c-bg: #e0efff; --c-fg: #1e4f8a; }
 [data-skill="api"]          { --c-bg: #dcf5ea; --c-fg: #17694a; }
 [data-skill="ia"]           { --c-bg: #ede7fb; --c-fg: #5b3aa8; }
+[data-skill="agentic"]      { --c-bg: #f3e3fb; --c-fg: #7a2a9c; }
+[data-skill="cicd-ia"]      { --c-bg: #e6e9fb; --c-fg: #3b3f9e; }
 [data-skill="cicd"]         { --c-bg: #fdf1d8; --c-fg: #8a5a07; }
 [data-skill="bdd"]          { --c-bg: #f3e6f7; --c-fg: #7a2f8f; }
 [data-skill="pageobjects"]  { --c-bg: #ddf4f6; --c-fg: #155e68; }
