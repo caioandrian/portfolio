@@ -1403,3 +1403,5 @@ p:last-child {
 #qaqe .project-card .skill-tags { order: 2; margin: 0 0 0.75rem; }
 #hobby .project-card--media .skill-tags,
 #qaqe .project-card--media .skill-tags { margin: 0 1rem 0.75rem; }
+#qaqe .project-card__row,
+#qaqe .project-card__body { display: contents; }
