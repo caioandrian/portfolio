@@ -74,6 +74,7 @@
     var skills = [];
     $cards.find(".skill-tag").each(function () {
       var key = this.getAttribute("data-skill");
+      if (!key) return; // tags sem data-skill (ex.: "Outras ferramentas") não viram filtro
       if (!seen[key]) {
         seen[key] = true;
         skills.push({ key: key, label: $(this).text() });
