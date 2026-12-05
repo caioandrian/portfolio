@@ -42,6 +42,28 @@
     $('.nav-list a[data-section="' + current + '"]').addClass("is-active");
   }
 
+  function wireThemeToggle() {
+    var $btn = $("#themeToggle");
+    if (!$btn.length) return;
+    var root = document.documentElement;
+
+    function apply(dark) {
+      if (dark) root.setAttribute("data-theme", "dark");
+      else root.removeAttribute("data-theme");
+      $btn.attr("aria-checked", dark ? "true" : "false");
+    }
+
+    apply(root.getAttribute("data-theme") === "dark");
+
+    $btn.on("click", function () {
+      var dark = root.getAttribute("data-theme") !== "dark";
+      apply(dark);
+      try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      } catch (e) {}
+    });
+  }
+
   function wireSkillFilter() {
     var $filter = $("#skillFilter");
     var $cards = $("#toolGrid .tool-card");
@@ -289,6 +311,7 @@
   $(function () {
     $("#year").text(new Date().getFullYear());
 
+    wireThemeToggle();
     wireSkillFilter();
     wireRevealOnScroll();
     wireCardDescriptions();
