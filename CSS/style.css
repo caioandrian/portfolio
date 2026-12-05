@@ -1329,11 +1329,12 @@ p:last-child {
 .skill-chip:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
-/* Ícone no canto superior esquerdo e título no canto superior direito; o resto ocupa a largura toda */
-.tool-card { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; }
+/* Linha 1: ícone à esquerda e título à direita (centralizado na altura do ícone).
+   Linha 2: tags logo abaixo. Linha 3 (1fr): absorve a sobra, com os links no rodapé do card. */
+.tool-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; gap: 0.75rem; }
 .tool-card > * { grid-column: 1 / -1; align-self: start; }
 .tool-card > .tool-card__icon { grid-column: 1; grid-row: 1; }
-.tool-card > .tool-card__title { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+.tool-card > .tool-card__title { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; text-align: right; }
 .tool-card > .tool-card__links { align-self: end; }
 .tool-card[hidden] { display: none; }
 .tool-card__icon {
