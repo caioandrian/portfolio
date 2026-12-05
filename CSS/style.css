@@ -1405,3 +1405,8 @@ p:last-child {
 #qaqe .project-card--media .skill-tags { margin: 0 1rem 0.75rem; }
 #qaqe .project-card__row,
 #qaqe .project-card__body { display: contents; }
+
+/* Contato */
+#contato .contact-grid { align-items: start; text-align: left; }
+#contato .hero-cta { justify-content: flex-start; }
+#contato .hero-aside { margin-left: 0; }
