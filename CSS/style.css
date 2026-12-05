@@ -1377,3 +1377,9 @@ p:last-child {
 /* Tags de skill neutras (cinza claro) */
 .skill-tags .skill-tag { background: #eef0f2; color: #475569; }
 .site-footer[hidden] { display: none; }
+
+/* Hobby: link abaixo da imagem */
+#hobby .project-card--media .project-card__body { display: contents; }
+#hobby .project-card--media .tag { align-self: flex-start; margin: 0.75rem 1rem 0.5rem; }
+#hobby .project-card--media h3 { margin: 0 1rem 0.75rem; }
+#hobby .project-card--media .links { order: 2; margin: 0; padding: 0.65rem 1rem 0.85rem; }
