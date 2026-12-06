@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="CSS/style.css" />
+  <link rel="stylesheet" href="chatbot/chatbot.css" />
   <script>
     try { if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
   </script>
@@ -25,7 +26,7 @@
 
   <header class="site-header" role="banner">
     <div class="nav-inner">
-      <a class="logo" href="#portfolio-qa" aria-label="In&iacute;cio &mdash; Caio Andrian"><img class="logo__icon" src="IMAGES/joaninha-logo.png?v=2" alt="" width="28" height="28" />Caio Andrian</a>
+      <a class="logo" href="#portfolio-qa" aria-label="In&iacute;cio &mdash; Caio Andrian"><img class="logo__icon" src="IMAGES/joaninha-logo.png?v=6" alt="" width="28" height="28" />Caio Andrian</a>
       <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">
         Menu
       </button>
@@ -271,22 +272,16 @@
               <span class="hero-stat__line"><strong>P&oacute;s-graduado</strong> na &aacute;rea de Tecnologia</span>
             </li>
             <li class="hero-stat reveal-on-scroll">
-              <span class="hero-stat__plus">8+</span>
+              <span class="hero-stat__plus">7+</span>
               <span class="hero-stat__text">anos de experiência na área de TI</span>
             </li>
             <li class="hero-stat reveal-on-scroll">
-              <span class="hero-stat__plus">4+</span>
+              <span class="hero-stat__plus">5</span>
               <span class="hero-stat__text">anos de experiência na área de qualidade</span>
             </li>
             <li class="hero-stat reveal-on-scroll">
-              <span class="hero-stat__plus">4+</span>
+              <span class="hero-stat__plus">5</span>
               <span class="hero-stat__text">anos em automa&ccedil;&atilde;o de testes</span>
-            </li>
-            <li class="hero-stat reveal-on-scroll hero-stat--cypress">
-              <div class="hero-stat__main">
-                <span class="hero-stat__plus">4+</span>
-                <span class="hero-stat__text">anos usando o Cypress</span>
-              </div>
             </li>
           </ul>
         </div>
@@ -306,5 +301,6 @@
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
   <script src="JS/main.js"></script>
+  <script type="module" src="chatbot/chatbot.js"></script>
 </body>
 </html>
