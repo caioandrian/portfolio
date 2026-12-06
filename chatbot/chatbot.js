@@ -91,7 +91,16 @@ const form = el("form", "cb-form");
 const input = el("input", "cb-input");
 input.type = "text";
 input.maxLength = 300;
+input.name = "cb-q-" + Math.random().toString(36).slice(2, 8); // nome neutro: evita heurística de cartão
 input.autocomplete = "off";
+input.setAttribute("autocorrect", "off");
+input.setAttribute("autocapitalize", "sentences");
+input.setAttribute("spellcheck", "false");
+input.setAttribute("enterkeyhint", "send");
+input.setAttribute("data-form-type", "other"); // gerenciadores de senha/cartão
+input.setAttribute("data-lpignore", "true");
+input.setAttribute("data-1p-ignore", "true");
+form.setAttribute("autocomplete", "off");
 input.placeholder = "Digite sua pergunta…";
 input.setAttribute("aria-label", "Sua pergunta");
 const sendBtn = el("button", "cb-send", "Enviar");
@@ -178,11 +187,12 @@ async function send(text) {
     save();
     busy = false;
     sendBtn.disabled = false;
-    input.focus();
+    if (!isTouch) input.focus();
   }
 }
 
 // ---------- eventos ----------
+const isTouch = window.matchMedia("(pointer: coarse)").matches;
 function open() {
   panel.hidden = false;
   fab.setAttribute("aria-expanded", "true");
@@ -194,7 +204,6 @@ function open() {
     });
   }
   renderAll();
-  setTimeout(() => input.focus(), 50);
 }
 function close(keepFocus) {
   panel.hidden = true;
