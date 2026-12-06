@@ -28,7 +28,7 @@
 
   <header class="site-header" role="banner">
     <div class="nav-inner">
-      <a class="logo" href="#portfolio-qa" aria-label="In&iacute;cio &mdash; Caio Andrian"><img class="logo__icon" src="IMAGES/joaninha-logo.png?v=6" alt="" width="28" height="28" />Caio Andrian</a>
+      <a class="logo" href="#portfolio-qa" aria-label="In&iacute;cio &mdash; Caio Andrian"><img class="logo__icon" src="IMAGES/joaninha-logo.png?v=6" alt="" width="28" height="28" />Caio Andrian<span class="open-to-work">Open to Work</span></a>
       <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">
         Menu
       </button>
@@ -40,13 +40,15 @@
           <li><a href="#certificados" data-section="certificados">Certificados</a></li>
           <li><a href="#recomendacoes" data-section="recomendacoes">Recomenda&ccedil;&otilde;es</a></li>
           <li><a href="#contato" data-section="contato">Contato</a></li>
+          <li class="nav-list__theme">
+            <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Tema escuro" title="Alternar tema claro/escuro">
+              <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">&#9728;</span>
+              <span class="theme-toggle__track" aria-hidden="true"><span class="theme-toggle__thumb"></span></span>
+              <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">&#9790;</span>
+            </button>
+          </li>
         </ul>
       </nav>
-      <button type="button" class="theme-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="Tema escuro" title="Alternar tema claro/escuro">
-        <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">&#9728;</span>
-        <span class="theme-toggle__track" aria-hidden="true"><span class="theme-toggle__thumb"></span></span>
-        <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">&#9790;</span>
-      </button>
     </div>
   </header>
 
@@ -305,6 +307,14 @@
   <script src="JS/main.js"></script>
   <script type="module" src="chatbot/chatbot.js"></script>
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    // Vercel Web Analytics: o script só existe no deploy da Vercel (evita 404 em localhost).
+    if (location.hostname.endsWith(".vercel.app")) {
+      var vaScript = document.createElement("script");
+      vaScript.defer = true;
+      vaScript.src = "/_vercel/insights/script.js";
+      document.head.appendChild(vaScript);
+    }
+  </script>
 </body>
 </html>

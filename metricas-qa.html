@@ -828,6 +828,14 @@ const DADOS = {
     })();
   </script>
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    // Vercel Web Analytics: o script só existe no deploy da Vercel (evita 404 em localhost).
+    if (location.hostname.endsWith(".vercel.app")) {
+      var vaScript = document.createElement("script");
+      vaScript.defer = true;
+      vaScript.src = "/_vercel/insights/script.js";
+      document.head.appendChild(vaScript);
+    }
+  </script>
 </body>
 </html>

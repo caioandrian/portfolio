@@ -1,5 +1,5 @@
 // Service Worker: guarda o site e o assistente para funcionar offline depois da primeira visita.
-const VERSION = "portfolio-v7";
+const VERSION = "portfolio-v10";
 const SHELL = [
   "./",
   "index.html",
@@ -41,7 +41,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(VERSION).then((c) => c.put(req, res.clone()));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("index.html")))
@@ -56,7 +59,10 @@ self.addEventListener("fetch", (e) => {
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            if (res.ok || res.type === "opaque") caches.open(VERSION).then((c) => c.put(req, res.clone()));
+            if (res.ok || res.type === "opaque") {
+              const copy = res.clone();
+              caches.open(VERSION).then((c) => c.put(req, copy));
+            }
             return res;
           })
       )

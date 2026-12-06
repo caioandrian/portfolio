@@ -90,6 +90,9 @@
       if (open) {
         this.setAttribute("aria-expanded", "true");
         $("#" + this.getAttribute("aria-controls")).prop("hidden", false);
+        // Leva o card aberto para o topo da tela (abaixo do header fixo)
+        var top = $(this).closest(".tool-card").offset().top - NAV_OFFSET;
+        $("html, body").stop().animate({ scrollTop: top }, 450);
       }
     });
   }

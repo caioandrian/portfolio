@@ -108,6 +108,17 @@ body {
   gap: 0.5rem;
 }
 .logo__icon { width: 28px; height: 28px; flex-shrink: 0; }
+.open-to-work {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: #057642;
+  padding: 3px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
 
 .logo:focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -1558,9 +1569,14 @@ html[data-theme="dark"] .desc-modal { background: var(--bg-elevated); color: var
 .theme-toggle__icon--sun { color: #f59e0b; }
 .theme-toggle[aria-checked="true"] .theme-toggle__icon--sun { color: var(--text-muted); }
 .theme-toggle[aria-checked="true"] .theme-toggle__icon--moon { color: var(--accent); }
+.nav-list__theme { display: flex; align-items: center; margin-left: 0.5rem; }
 @media (max-width: 900px) {
-  .theme-toggle { margin-left: auto; }
-  .theme-toggle__icon { display: none; }
+  .nav-toggle { margin-left: auto; }
+  .nav-list__theme {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem 0.75rem 0.25rem;
+    border-top: 1px solid var(--border);
+  }
 }
 
 .project-card__desc { margin: 0.25rem 0 0.75rem; font-size: 0.9rem; color: var(--text-muted); }
