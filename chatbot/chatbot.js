@@ -88,8 +88,9 @@ for (const s of SUGGESTIONS) {
 }
 
 const form = el("form", "cb-form");
-const input = el("input", "cb-input");
-input.type = "text";
+// textarea (e não <input>): o autofill de cartão/endereço do Chrome Android e do teclado não atua em textarea
+const input = el("textarea", "cb-input");
+input.rows = 1;
 input.maxLength = 300;
 input.name = "cb-q-" + Math.random().toString(36).slice(2, 8); // nome neutro: evita heurística de cartão
 input.autocomplete = "off";
@@ -218,6 +219,15 @@ clearBtn.addEventListener("click", () => {
   save();
   renderAll();
   input.focus();
+});
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+input.addEventListener("input", () => {
+  if (/[\r\n]/.test(input.value)) input.value = input.value.replace(/[\r\n]+/g, " ");
 });
 form.addEventListener("submit", (e) => {
   e.preventDefault();
