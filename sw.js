@@ -34,6 +34,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.pathname.startsWith("/_vercel/")) return; // analytics da Vercel: nunca cachear
 
   // Site e base de conhecimento: rede primeiro (conteúdo atualizado), cache como reserva offline.
   if (url.origin === location.origin) {
