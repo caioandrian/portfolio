@@ -9,7 +9,7 @@
 | C4 | Ferramentas | Resolvido (2026-12-06): o LI da UOL EdTech agora cita Jenkins, Postman, Azure DevOps e New Relic. O CV ainda não lista New Relic, Postman e Azure DevOps (só uma desatualização do CV) | ok |
 | C5 | Cargo Moikana | Resolvido: LI atualizado para "Assistente de E-Commerce" (igual ao CV) | ok |
 | C6 | Cargo Vivaweb | Resolvido: LI atualizado para "Programador Júnior" (igual ao CV) | ok |
-| C7 | URL do portfólio | CV: portfolio-caioandrian.vercel.app · repositório faz deploy no GitHub Pages | ? |
+| C7 | URL do portfólio | Resolvido (2026-12-06): domínio de produção é portfolio-caioandrian.vercel.app (igual ao CV); deploy do GitHub Pages removido | ok |
 | C8 | JS/data.json | `ultimaAtualizacao 2026-04-30`; `stackDestaque` sem Playwright | menor |
 
 ## Pendências (perguntas ao titular)
